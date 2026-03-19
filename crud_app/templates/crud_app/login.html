@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Django CRUD App{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>
+                <i class="bi bi-box-arrow-in-right"></i>
+                Welcome Back
+            </h1>
+            <p>Login to manage your inventory</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="alert">
+                <i class="bi bi-exclamation-triangle"></i>
+                Your username and password didn't match. Please try again.
+            </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">
+                    <i class="bi bi-person"></i>
+                    Username
+                </label>
+                {{ form.username }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}">
+                    <i class="bi bi-lock"></i>
+                    Password
+                </label>
+                {{ form.password }}
+            </div>
+
+            <div class="auth-actions">
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Login
+                </button>
+            </div>
+
+            <div class="auth-links">
+                Don't have an account?
+                <a href="{% url 'register' %}">Register here</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.auth-container {
+    max-width: 400px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.auth-card {
+    background: #E9ECEE;
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px rgba(57, 90, 127, 0.1);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.auth-header h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: #395A7F;
+}
+
+.auth-header p {
+    color: #ACACAC;
+}
+
+.auth-form .form-group {
+    margin-bottom: 1.5rem;
+}
+
+.auth-form label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: #395A7F;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ACACAC;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+    background: white;
+}
+
+.auth-form input:focus {
+    outline: none;
+    border-color: #6E9FC1;
+    box-shadow: 0 0 0 2px rgba(110, 159, 193, 0.1);
+}
+
+.auth-actions {
+    margin: 2rem 0;
+}
+
+.btn-block {
+    width: 100%;
+    justify-content: center;
+}
+
+.auth-links {
+    text-align: center;
+    color: #ACACAC;
+}
+
+.auth-links a {
+    color: #395A7F;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.auth-links a:hover {
+    text-decoration: underline;
+    color: #6E9FC1;
+}
+
+.alert {
+    background-color: #A3CAE9;
+    color: #395A7F;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+</style>
+{% endblock %}

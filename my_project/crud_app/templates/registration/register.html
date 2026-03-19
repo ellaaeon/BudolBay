@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Django CRUD App{% endblock %}
+
+{% block content %}
+    <h1>Register</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        {% if form.errors %}
+            <div class="alert">
+                Please correct the errors below.
+            </div>
+        {% endif %}
+        
+        <div class="form-group">
+            <label for="id_username">Username:</label>
+            <input type="text" name="username" id="id_username" class="form-control" required>
+            {% if form.username.errors %}
+                <div class="alert">{{ form.username.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_email">Email:</label>
+            <input type="email" name="email" id="id_email" class="form-control" required>
+            {% if form.email.errors %}
+                <div class="alert">{{ form.email.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_password1">Password:</label>
+            <input type="password" name="password1" id="id_password1" class="form-control" required>
+            {% if form.password1.errors %}
+                <div class="alert">{{ form.password1.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_password2">Confirm Password:</label>
+            <input type="password" name="password2" id="id_password2" class="form-control" required>
+            {% if form.password2.errors %}
+                <div class="alert">{{ form.password2.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <button type="submit" class="btn">Register</button>
+    </form>
+    
+    <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+{% endblock %}

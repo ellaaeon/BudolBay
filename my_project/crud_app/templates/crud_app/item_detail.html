@@ -1,0 +1,935 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.title }} - BUDOLBAY{% endblock %}
+
+{% block content %}
+<!-- Add notification container here -->
+<div id="notification" class="notification">
+    <div class="notification-content">
+        <i class="bi"></i>
+        <span class="notification-message"></span>
+    </div>
+</div>
+
+<div class="product-container">
+    <!-- Product Gallery Section -->
+    <div class="product-gallery">
+        <div class="gallery-main">
+            {% if item.images.exists %}
+            <div id="productCarousel" class="carousel">
+                <div class="carousel-inner">
+                    {% for image in item.images.all %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <img src="{{ image.image.url }}" alt="{{ item.title }}">
+                        {% if forloop.first %}
+                        <div class="primary-badge">
+                            <i class="bi bi-star-fill"></i>
+                            Primary Photo
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if item.images.count > 1 %}
+                <button class="carousel-nav prev" data-bs-target="#productCarousel" data-bs-slide="prev">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <button class="carousel-nav next" data-bs-target="#productCarousel" data-bs-slide="next">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+                <div class="carousel-indicators">
+                    {% for image in item.images.all %}
+                    <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="{{ forloop.counter0 }}" 
+                            class="{% if forloop.first %}active{% endif %}"
+                            aria-current="true" aria-label="Slide {{ forloop.counter }}">
+                        <img src="{{ image.image.url }}" alt="Thumbnail {{ forloop.counter }}">
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="no-image">
+                <i class="bi bi-image"></i>
+                <p>No images available</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Product Info Section -->
+    <div class="product-info">
+        <div class="product-header">
+            <h1>{{ item.title }}</h1>
+            {% if user.is_authenticated and user == item.owner %}
+            <div class="action-buttons">
+                <a href="{% url 'item-update' item.pk %}" class="btn btn-edit">
+                    <i class="bi bi-pencil"></i>
+                    Edit
+                </a>
+                <button type="button" class="btn btn-delete" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                    <i class="bi bi-trash"></i>
+                    Delete
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="price-section">
+            <div class="price-tag">
+                <i class="bi bi-currency-peso"></i>₱{{ item.price|floatformat:2 }}
+            </div>
+            <div class="stock-info">
+                {% if item.stock > 0 %}
+                    {% if item.stock < 5 %}
+                    <div class="stock-badge low">
+                        <i class="bi bi-exclamation-circle"></i>
+                        Only {{ item.stock }} left!
+                    </div>
+                    {% else %}
+                    <div class="stock-badge available">
+                        <i class="bi bi-check-circle"></i>
+                        In Stock ({{ item.stock }})
+                    </div>
+                    {% endif %}
+                {% else %}
+                <div class="stock-badge sold-out">
+                    <i class="bi bi-x-circle"></i>
+                    Out of Stock
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="seller-card">
+            <div class="seller-info">
+                <div class="seller-avatar">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <div class="seller-details">
+                    <h3>{{ item.owner.username }}</h3>
+                    <p>Active since {{ item.owner.date_joined|date:"F j, Y" }}</p>
+                </div>
+            </div>
+            <div class="seller-stats">
+                <div class="stat">
+                    <i class="bi bi-box-seam"></i>
+                    <span>{{ item.owner.items.count }} Items</span>
+                </div>
+                <div class="stat">
+                    <i class="bi bi-star"></i>
+                    <span>Top Seller</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-description">
+            <h2>Product Description</h2>
+            <div class="description-content">
+                {{ item.description|linebreaks }}
+            </div>
+        </div>
+
+        <div class="product-meta">
+            <div class="meta-item">
+                <i class="bi bi-eye"></i>
+                <span>{{ item.views }} views</span>
+            </div>
+            <div class="meta-item">
+                <i class="bi bi-calendar"></i>
+                <span>Listed on {{ item.created_date|date:"F j, Y" }}</span>
+            </div>
+            {% if item.category %}
+            <div class="meta-item">
+                <i class="bi bi-tag"></i>
+                <span>{{ item.category.name }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if user.is_authenticated and user != item.owner %}
+        <div class="purchase-actions">
+            <button class="btn-buy" onclick="buyNow({{ item.pk }})" {% if item.stock == 0 %}disabled style="pointer-events:none;opacity:0.6;"{% endif %}>
+                <i class="bi bi-cash-coin"></i>
+                Buy Now
+            </button>
+            <button class="btn-cart" onclick="addToCart({{ item.pk }})">
+                <i class="bi bi-cart-plus"></i>
+                Add to Cart
+            </button>
+            <a href="{% url 'view_cart' %}" class="btn-view-cart">
+                <i class="bi bi-cart"></i>
+                View Cart
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Delete Modal -->
+{% if user.is_authenticated and user == item.owner %}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="delete-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <p>Are you sure you want to delete "{{ item.title }}"?</p>
+                    <small>This action cannot be undone.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{% url 'item-delete' item.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    :root {
+        --primary-color: #395A7F;
+        --primary-light: #6E9FC1;
+        --primary-dark: #2A4A6F;
+        --secondary-color: #22c55e;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --success-color: #28a745;
+        --gray-100: #f8f9fa;
+        --gray-200: #e9ecef;
+        --gray-300: #dee2e6;
+        --gray-400: #ced4da;
+        --gray-500: #adb5bd;
+        --gray-600: #6c757d;
+        --gray-700: #495057;
+        --gray-800: #343a40;
+        --gray-900: #212529;
+    }
+
+    .product-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: start;
+    }
+
+    /* Gallery Styles */
+    .product-gallery {
+        position: sticky;
+        top: 2rem;
+    }
+
+    .gallery-main {
+        background: white;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .carousel {
+        position: relative;
+        aspect-ratio: 1;
+    }
+
+    .carousel-item {
+        display: none;
+        position: relative;
+    }
+
+    .carousel-item.active {
+        display: block;
+    }
+
+    .carousel-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .primary-badge {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        background: rgba(57, 90, 127, 0.9);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        backdrop-filter: blur(4px);
+    }
+
+    .carousel-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3rem;
+        height: 3rem;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.9);
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(4px);
+    }
+
+    .carousel-nav:hover {
+        background: white;
+        transform: translateY(-50%) scale(1.1);
+    }
+
+    .carousel-nav.prev {
+        left: 1rem;
+    }
+
+    .carousel-nav.next {
+        right: 1rem;
+    }
+
+    .carousel-indicators {
+        position: absolute;
+        bottom: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.5rem;
+        background: rgba(255,255,255,0.9);
+        border-radius: 1rem;
+        backdrop-filter: blur(4px);
+    }
+
+    .carousel-indicators button {
+        width: 4rem;
+        height: 4rem;
+        padding: 0;
+        border: 2px solid transparent;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .carousel-indicators button img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .carousel-indicators button.active {
+        border-color: var(--primary-color);
+        transform: scale(1.1);
+    }
+
+    .no-image {
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: var(--gray-100);
+        color: var(--gray-400);
+    }
+
+    .no-image i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    .no-image p {
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    /* Product Info Styles */
+    .product-info {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .product-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+    }
+
+    .product-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin: 0;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-edit {
+        background: var(--warning-color);
+        color: var(--gray-900);
+    }
+
+    .btn-delete {
+        background: var(--danger-color);
+        color: white;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .price-section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .price-tag {
+        display: flex;
+        align-items: baseline;
+        color: var(--primary-color);
+    }
+
+    .currency {
+        font-size: 1.5rem;
+        font-weight: 500;
+    }
+
+    .amount {
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .stock-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-weight: 500;
+    }
+
+    .stock-badge.available {
+        background: rgba(40, 167, 69, 0.1);
+        color: var(--success-color);
+    }
+
+    .stock-badge.low {
+        background: rgba(255, 193, 7, 0.1);
+        color: var(--warning-color);
+    }
+
+    .stock-badge.sold-out {
+        background: rgba(220, 53, 69, 0.1);
+        color: var(--danger-color);
+    }
+
+    .seller-card {
+        background: var(--gray-100);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .seller-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .seller-avatar {
+        width: 4rem;
+        height: 4rem;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: var(--primary-color);
+    }
+
+    .seller-details h3 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .seller-details p {
+        margin: 0.25rem 0 0;
+        color: var(--gray-600);
+        font-size: 0.9rem;
+    }
+
+    .seller-stats {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .stat {
+        flex: 1;
+        background: white;
+        padding: 0.75rem;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--gray-700);
+    }
+
+    .product-description {
+        margin-bottom: 2rem;
+    }
+
+    .product-description h2 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--gray-800);
+    }
+
+    .description-content {
+        color: var(--gray-700);
+        line-height: 1.6;
+    }
+
+    .product-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--gray-600);
+        font-size: 0.9rem;
+    }
+
+    .purchase-actions {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 1rem;
+    }
+
+    .btn-buy {
+        background: var(--primary-color);
+        color: white;
+        padding: 1rem;
+        border: none;
+        border-radius: 1rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-buy:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+
+    .btn-buy:disabled {
+        background: var(--gray-400);
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-cart {
+        background: white;
+        color: var(--primary-color);
+        padding: 1rem;
+        border: 2px solid var(--primary-color);
+        border-radius: 1rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-cart:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-view-cart {
+        background: var(--primary-color);
+        color: white;
+        padding: 1rem;
+        border: none;
+        border-radius: 1rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-view-cart:hover {
+        background: var(--primary-dark);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Delete Modal Styles */
+    .modal-content {
+        border: none;
+        border-radius: 1.5rem;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background: var(--gray-100);
+        border-bottom: none;
+        padding: 1.5rem;
+    }
+
+    .modal-title {
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+    .delete-warning {
+        text-align: center;
+        color: var(--gray-700);
+    }
+
+    .delete-warning i {
+        font-size: 3rem;
+        color: var(--danger-color);
+        margin-bottom: 1rem;
+    }
+
+    .delete-warning p {
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .delete-warning small {
+        color: var(--gray-600);
+    }
+
+    .modal-footer {
+        border-top: none;
+        padding: 1.5rem;
+        gap: 1rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+        .product-container {
+            padding: 0 1.5rem;
+            gap: 2rem;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .product-container {
+            grid-template-columns: 1fr;
+        }
+
+        .product-gallery {
+            position: relative;
+            top: 0;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .product-container {
+            padding: 0 1rem;
+            margin: 1rem auto;
+        }
+
+        .carousel-indicators {
+            display: none;
+        }
+
+        .product-header {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .action-buttons {
+            width: 100%;
+        }
+
+        .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .price-section {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .purchase-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Add these styles to your existing styles in item_detail.html */
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        transform: translateX(120%);
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .notification.show {
+        transform: translateX(0);
+    }
+
+    .notification-content {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 300px;
+    }
+
+    .notification.success {
+        border-left: 4px solid var(--success-color);
+    }
+
+    .notification.error {
+        border-left: 4px solid var(--danger-color);
+    }
+
+    .notification-content i {
+        font-size: 1.25rem;
+    }
+
+    .notification.success i {
+        color: var(--success-color);
+    }
+
+    .notification.error i {
+        color: var(--danger-color);
+    }
+
+    .notification-message {
+        font-size: 0.95rem;
+        color: var(--gray-700);
+    }
+
+    /* Add animation keyframes */
+    @keyframes slideIn {
+        from {
+            transform: translateX(120%);
+        }
+        to {
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes slideOut {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(120%);
+        }
+    }
+</style>
+
+<script>
+// Add this function to show notifications
+function showNotification(message, type = 'success') {
+    const notification = document.getElementById('notification');
+    const icon = notification.querySelector('i');
+    const messageEl = notification.querySelector('.notification-message');
+    
+    // Set icon based on type
+    if (type === 'success') {
+        icon.className = 'bi bi-check-circle-fill';
+    } else {
+        icon.className = 'bi bi-exclamation-circle-fill';
+    }
+    
+    // Set message
+    messageEl.textContent = message;
+    
+    // Set type class
+    notification.className = `notification ${type}`;
+    
+    // Show notification
+    notification.classList.add('show');
+    
+    // Hide after 3 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+    }, 3000);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const carousel = document.getElementById('productCarousel');
+    if (!carousel) return;
+
+    const items = carousel.querySelectorAll('.carousel-item');
+    const indicators = carousel.querySelectorAll('.carousel-indicators button');
+    const prevBtn = carousel.querySelector('.prev');
+    const nextBtn = carousel.querySelector('.next');
+    let currentIndex = 0;
+
+    function showSlide(index) {
+        items.forEach(item => item.classList.remove('active'));
+        indicators.forEach(indicator => indicator.classList.remove('active'));
+        
+        items[index].classList.add('active');
+        indicators[index].classList.add('active');
+    }
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + items.length) % items.length;
+            showSlide(currentIndex);
+        });
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % items.length;
+            showSlide(currentIndex);
+        });
+    }
+
+    indicators.forEach((indicator, index) => {
+        indicator.addEventListener('click', () => {
+            currentIndex = index;
+            showSlide(currentIndex);
+        });
+    });
+});
+
+function buyNow(itemId) {
+    // First add to cart
+    fetch(`/add-to-cart/${itemId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Item added to cart. Redirecting to checkout...');
+            setTimeout(() => { // Delay redirect to show notification
+                window.location.href = "{% url 'checkout' %}";
+            }, 1500);
+        } else {
+            showNotification('Error adding item to cart', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Error adding item to cart', 'error');
+    });
+}
+
+function addToCart(itemId) {
+    fetch(`/add-to-cart/${itemId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Item added to cart successfully!');
+             // Optional: Update cart count badge without full page reload
+            // You might need to fetch the new cart count or update a global variable
+        } else {
+            showNotification('Error adding item to cart', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Error adding item to cart', 'error');
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

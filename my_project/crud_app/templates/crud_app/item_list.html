@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}Shop - BUDOLBAY{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-md-3">
+            <!-- Search -->
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <form method="get" class="mb-0">
+                        <div class="input-group">
+                            <input type="text" 
+                                   name="q" 
+                                   class="form-control" 
+                                   placeholder="Search items..."
+                                   value="{{ search_query }}">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-grid me-2"></i>
+                        Categories
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'item-list' %}" 
+                           class="list-group-item list-group-item-action {% if not selected_category %}active{% endif %}">
+                            All Categories
+                        </a>
+                        {% for category in categories %}
+                            <a href="{% url 'item-list' %}?category={{ category.slug }}" 
+                               class="list-group-item list-group-item-action {% if selected_category == category.slug %}active{% endif %}">
+                                {{ category.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Price Filter -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-currency-dollar me-2"></i>
+                        Price Range
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="mb-0">
+                        <div class="mb-3">
+                            <label class="form-label">Min Price</label>
+                            <input type="number" 
+                                   name="min_price" 
+                                   class="form-control" 
+                                   value="{{ min_price }}"
+                                   min="0">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Max Price</label>
+                            <input type="number" 
+                                   name="max_price" 
+                                   class="form-control" 
+                                   value="{{ max_price }}"
+                                   min="0">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            Apply Filter
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items Grid -->
+        <div class="col-md-9">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-shop me-2"></i>
+                        All Items
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        <select class="form-select form-select-sm me-3" name="sort" onchange="this.form.submit()">
+                            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                            <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                            <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most Popular</option>
+                        </select>
+                        {% if user.is_authenticated and user.profile.can_sell %}
+                            <a href="{% url 'item-create' %}" class="btn btn-light btn-sm">
+                                <i class="bi bi-plus-circle me-1"></i>
+                                Add Item
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if items %}
+                        <div class="row g-4">
+                            {% for item in items %}
+                                <div class="col-md-4">
+                                    <div class="card h-100 border-0 shadow-sm item-card">
+                                        {% if item.primary_image %}
+                                            <img src="{{ item.primary_image.image.url }}" 
+                                                 class="card-img-top item-image" 
+                                                 alt="{{ item.title }}">
+                                        {% else %}
+                                            <div class="no-image-placeholder">
+                                                <i class="bi bi-image"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="card-body">
+                                            <h5 class="card-title text-truncate mb-2">{{ item.title }}</h5>
+                                            <p class="card-text small text-muted mb-3">
+                                                {{ item.description|truncatewords:20 }}
+                                            </p>
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <span class="h5 text-primary mb-0">₱{{ item.price }}</span>
+                                                <span class="badge bg-{% if item.stock > 10 %}success{% elif item.stock > 0 %}warning{% else %}danger{% endif %}">
+                                                    {{ item.stock }} in stock
+                                                </span>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <small class="text-muted">
+                                                    <i class="bi bi-person me-1"></i>
+                                                    {{ item.seller.username }}
+                                                </small>
+                                                <a href="{% url 'item-detail' item.pk %}" class="btn btn-primary btn-sm">
+                                                    <i class="bi bi-eye me-1"></i>
+                                                    View Details
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-shop display-1 text-muted mb-3"></i>
+                            <h4>No Items Found</h4>
+                            <p class="text-muted">
+                                {% if search_query %}
+                                    No items match your search criteria.
+                                {% else %}
+                                    Be the first to list an item!
+                                {% endif %}
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+    
+    .card-header {
+        border-bottom: none;
+    }
+    
+    .item-image {
+        height: 200px;
+        object-fit: cover;
+    }
+    
+    .no-image-placeholder {
+        height: 200px;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: #adb5bd;
+    }
+    
+    .item-card {
+        transition: transform 0.2s;
+    }
+    
+    .item-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .list-group-item {
+        border: none;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.25rem;
+        border-radius: 0.5rem !important;
+    }
+    
+    .list-group-item.active {
+        background-color: var(--bs-primary);
+    }
+    
+    .btn {
+        border-radius: 0.5rem;
+    }
+    
+    .form-control,
+    .form-select {
+        border-radius: 0.5rem;
+    }
+    
+    .badge {
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+    }
+</style>
+{% endblock %}

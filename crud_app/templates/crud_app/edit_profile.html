@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Your Profile - BUDOLBAY{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<div class="profile-edit-bg py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="glass-card card p-0 overflow-hidden">
+                    <div class="card-header gradient-header text-white text-center py-4">
+                        <h3 class="mb-0"><i class="bi bi-person-lines-fill me-2"></i>Edit Your Profile</h3>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <form method="post" enctype="multipart/form-data" autocomplete="off">
+                            {% csrf_token %}
+                            <!-- Name Section -->
+                            <div class="section-header mb-3 mt-2">
+                                <span class="icon-bg"><i class="bi bi-person-fill"></i></span>
+                                <span>Personal Info</span>
+                            </div>
+                            <div class="row g-3 mb-4">
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        {{ form.username }}
+                                        <label for="id_username">Username *</label>
+                                    </div>
+                                    {% if form.username.errors %}
+                                        <div class="text-danger small mt-1">{{ form.username.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.first_name }}
+                                        <label for="id_first_name">First Name *</label>
+                                    </div>
+                                    {% if form.first_name.errors %}
+                                        <div class="text-danger small mt-1">{{ form.first_name.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.last_name }}
+                                        <label for="id_last_name">Last Name *</label>
+                                    </div>
+                                    {% if form.last_name.errors %}
+                                        <div class="text-danger small mt-1">{{ form.last_name.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <!-- About Section -->
+                            <div class="section-header mb-3 mt-4">
+                                <span class="icon-bg"><i class="bi bi-card-text"></i></span>
+                                <span>About You</span>
+                            </div>
+                            <div class="form-floating mb-4">
+                                {{ form.bio }}
+                                <label for="id_bio">Tell us about yourself</label>
+                                {% if form.bio.errors %}
+                                    <div class="text-danger small mt-1">{{ form.bio.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <!-- Details Section -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.birthdate }}
+                                        <label for="id_birthdate">Birth Date</label>
+                                    </div>
+                                    {% if form.birthdate.errors %}
+                                        <div class="text-danger small mt-1">{{ form.birthdate.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.location }}
+                                        <label for="id_location">Location</label>
+                                    </div>
+                                    {% if form.location.errors %}
+                                        <div class="text-danger small mt-1">{{ form.location.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="form-floating mb-4">
+                                {{ form.phone_number }}
+                                <label for="id_phone_number">Phone Number</label>
+                                {% if form.phone_number.errors %}
+                                    <div class="text-danger small mt-1">{{ form.phone_number.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <!-- Avatar Section -->
+                            <div class="section-header mb-3 mt-4">
+                                <span class="icon-bg"><i class="bi bi-image"></i></span>
+                                <span>Profile Picture</span>
+                            </div>
+                            <div class="avatar-upload-area mb-4 text-center">
+                                <div class="avatar-dropzone mx-auto mb-2" id="custom-avatar-upload">
+                                    <div class="avatar-preview" id="avatar-preview">
+                                        {% if form.instance.avatar %}
+                                            <img src="{{ form.instance.avatar.url }}" alt="Current Avatar" id="current-avatar">
+                                        {% else %}
+                                            <i class="bi bi-person-circle display-5"></i>
+                                        {% endif %}
+                                    </div>
+                                    <input type="file" name="avatar" id="id_avatar" accept="image/*" style="opacity:0;width:100%;height:100%;position:absolute;left:0;top:0;cursor:pointer;z-index:2;">
+                                </div>
+                                <div class="avatar-dropzone-text">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                    <div>Click or drag an image here to upload</div>
+                                    <small class="text-muted">(Recommended: 200x200px, max 2MB)</small>
+                                </div>
+                            </div>
+                            <!-- Social Section -->
+                            <div class="section-header mb-3 mt-4">
+                                <span class="icon-bg"><i class="bi bi-share"></i></span>
+                                <span>Social Media Links (Optional)</span>
+                            </div>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-facebook"></i></span>
+                                        {{ form.facebook_url }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-instagram"></i></span>
+                                        {{ form.instagram_url }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-twitter"></i></span>
+                                        {{ form.twitter_url }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-gradient btn-lg">
+                                    <i class="bi bi-save me-1"></i> Update Profile
+                                </button>
+                                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                                    <i class="bi bi-x-circle me-1"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    body, .profile-edit-bg {
+        background: linear-gradient(135deg, #e0e7ff 0%, #f0fdfa 100%);
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+    }
+    .profile-edit-bg {
+        margin-top: 90px;
+    }
+    .glass-card {
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.18);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: 1.5rem;
+        border: 1px solid rgba(255,255,255,0.3);
+        animation: fadeInUp 0.8s cubic-bezier(.39,.575,.56,1.000);
+    }
+    @keyframes fadeInUp {
+        0% { opacity: 0; transform: translateY(40px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+    .gradient-header {
+        background: linear-gradient(90deg, #6366f1 60%, #06b6d4 100%);
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        box-shadow: 0 2px 8px rgba(99,102,241,0.08);
+    }
+    .section-header {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #6366f1;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        margin-top: 1.5rem;
+    }
+    .icon-bg {
+        background: linear-gradient(135deg, #6366f1 60%, #06b6d4 100%);
+        color: #fff;
+        border-radius: 50%;
+        width: 2.2rem;
+        height: 2.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        box-shadow: 0 2px 8px rgba(99,102,241,0.08);
+    }
+    .form-label {
+        font-weight: 600;
+        color: #6366f1;
+    }
+    .form-control, .input-group-text {
+        border-radius: 0.75rem;
+        font-size: 1.05rem;
+        transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .form-control:focus {
+        border-color: #06b6d4;
+        box-shadow: 0 0 0 2px #a5f3fc55;
+    }
+    .form-floating > label {
+        color: #6366f1;
+        font-weight: 500;
+        left: 0.75rem;
+    }
+    .input-group-text {
+        background: #f0fdfa;
+        color: #06b6d4;
+        border: none;
+    }
+    .btn-gradient {
+        background: linear-gradient(90deg, #6366f1 60%, #06b6d4 100%);
+        border: none;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(99,102,241,0.08);
+        transition: background 0.2s, transform 0.2s;
+    }
+    .btn-gradient:hover {
+        background: linear-gradient(90deg, #06b6d4 60%, #6366f1 100%);
+        transform: translateY(-2px) scale(1.03);
+        color: #fff;
+    }
+    .btn-outline-secondary {
+        border-radius: 0.5rem;
+        font-weight: 600;
+    }
+    .avatar-upload-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .avatar-dropzone {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 2px dashed #06b6d4;
+        background: #f0fdfa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        margin-bottom: 0.5rem;
+        transition: border-color 0.2s, background 0.2s;
+        cursor: pointer;
+    }
+    .avatar-dropzone:hover {
+        border-color: #6366f1;
+        background: #e0e7ff;
+    }
+    .avatar-preview {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        left: 10px;
+        top: 10px;
+    }
+    .avatar-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .avatar-preview i {
+        font-size: 3rem;
+        color: #06b6d4;
+    }
+    .avatar-dropzone-text {
+        margin-top: 0.5rem;
+        position: static;
+        left: auto;
+        bottom: auto;
+        transform: none;
+        width: 100%;
+        text-align: center;
+        color: #6366f1;
+        font-size: 0.95rem;
+    }
+    .avatar-dropzone-text i {
+        font-size: 1.5rem;
+        color: #06b6d4;
+        display: block;
+        margin-bottom: 0.2rem;
+    }
+    @media (max-width: 768px) {
+        .glass-card { padding: 0.5rem; }
+        .card-body { padding: 1.5rem 0.5rem !important; }
+        .section-header { font-size: 1rem; }
+        .avatar-dropzone-text { width: 120px; font-size: 0.85rem; }
+    }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('custom-avatar-upload');
+    const fileInput = uploadArea.querySelector('input[type="file"]');
+    const preview = document.getElementById('avatar-preview');
+    const currentAvatar = document.getElementById('current-avatar');
+    uploadArea.addEventListener('click', function(e) {
+        if (e.target !== fileInput) {
+            fileInput.click();
+        }
+    });
+    fileInput.addEventListener('change', function() {
+        if (fileInput.files.length > 0) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (currentAvatar) {
+                    currentAvatar.src = e.target.result;
+                } else {
+                    preview.innerHTML = `<img src="${e.target.result}" alt="New Avatar">`;
+                }
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+    });
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.style.background = '#e0e7ff';
+    });
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.style.background = '';
+    });
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.style.background = '';
+        fileInput.files = e.dataTransfer.files;
+        fileInput.dispatchEvent(new Event('change'));
+    });
+});
+</script>
+{% endblock %} 

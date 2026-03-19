@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Review Seller Applications - Django CRUD Shop{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Review Seller Applications</h2>
+    
+    {% if applications %}
+        <div class="row">
+            {% for application in applications %}
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">{{ application.user.username }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <h6>Personal Information</h6>
+                                <p><strong>Location:</strong> {{ application.location }}</p>
+                                <p><strong>Phone:</strong> {{ application.phone_number }}</p>
+                                <p><strong>Joined:</strong> {{ application.joined_date|date:"F j, Y" }}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6>Business Description</h6>
+                                <p>{{ application.bio }}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6>Documents</h6>
+                                <ul class="list-unstyled">
+                                    <li>
+                                        <a href="{{ application.id_proof.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-file-text"></i> View ID Proof
+                                        </a>
+                                    </li>
+                                    <li class="mt-2">
+                                        <a href="{{ application.address_proof.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-file-text"></i> View Address Proof
+                                        </a>
+                                    </li>
+                                    {% if application.business_registration %}
+                                    <li class="mt-2">
+                                        <a href="{{ application.business_registration.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-file-text"></i> View Business Registration
+                                        </a>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <form method="post" action="{% url 'approve_seller' application.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <div class="mb-2">
+                                        <textarea name="admin_notes" class="form-control" rows="2" placeholder="Add notes (optional)"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="bi bi-check-circle"></i> Approve
+                                    </button>
+                                </form>
+                                
+                                <form method="post" action="{% url 'reject_seller' application.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <div class="mb-2">
+                                        <textarea name="rejection_reason" class="form-control" rows="2" placeholder="Reason for rejection" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-x-circle"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No pending seller applications at the moment.
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 1rem;
+    }
+    
+    .card-header {
+        border-radius: 1rem 1rem 0 0 !important;
+    }
+    
+    .btn-outline-primary:hover {
+        background-color: var(--primary-color);
+        color: white;
+    }
+</style>
+{% endblock %} 

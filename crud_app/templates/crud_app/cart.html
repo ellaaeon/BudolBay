@@ -1,0 +1,397 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart - BUDOLBAY{% endblock %}
+
+{% block content %}
+<!-- Notification container -->
+<div id="notification" class="notification">
+    <div class="notification-content">
+        <i class="bi"></i>
+        <span class="notification-message"></span>
+    </div>
+</div>
+
+<!-- Custom Remove Confirmation Modal -->
+<div class="modal fade" id="removeConfirmModal" tabindex="-1" aria-labelledby="removeConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="removeConfirmModalLabel">Confirm Removal</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="remove-warning text-center">
+                    <i class="bi bi-trash text-danger display-4"></i>
+                    <p class="mt-3 mb-0">Are you sure you want to remove this item from your cart?</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmRemoveBtn">Remove</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <h1 class="mb-4">Shopping Cart</h1>
+    
+    {% if cart_items %}
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    {% for item in cart_items %}
+                    <div class="cart-item mb-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-2">
+                                {% if item.item.primary_image %}
+                                <img src="{{ item.item.primary_image.image.url }}" alt="{{ item.item.title }}" class="img-fluid rounded">
+                                {% else %}
+                                <img src="{% static 'images/no-image.png' %}" alt="No image" class="img-fluid rounded">
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <h5 class="mb-1">{{ item.item.title }}</h5>
+                                <p class="text-muted mb-0">Seller: {{ item.item.owner.username }}</p>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="quantity-controls d-flex align-items-center">
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity({{ item.id }}, 'decrease')">-</button>
+                                    <span class="mx-2">{{ item.quantity }}</span>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity({{ item.id }}, 'increase')">+</button>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <p class="h5 mb-0">₱{{ item.total_price|floatformat:2 }}</p>
+                            </div>
+                            <div class="col-md-1">
+                                <button class="btn btn-link text-danger" onclick="removeItem({{ item.id }})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% if not forloop.last %}<hr>{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Order Summary</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <span>₱{{ subtotal|floatformat:2 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping</span>
+                        <span>₱{{ shipping|floatformat:2 }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="h5">Total</span>
+                        <span class="h4 mb-0">₱{{ total|floatformat:2 }}</span>
+                    </div>
+                    <form action="{% url 'checkout' %}" method="get">
+                        {% csrf_token %}
+                        <input type="hidden" name="cart_items" value="{{ cart_items|stringformat:'s' }}">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-cash-coin me-2"></i>
+                            Proceed to Checkout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-cart-x display-1 text-muted"></i>
+        <h3 class="mt-3">Your cart is empty</h3>
+        <p class="text-muted">Add some items to your cart to continue shopping.</p>
+        <a href="{% url 'item-list' %}" class="btn btn-primary mt-3">
+            <i class="bi bi-arrow-left me-2"></i>
+            Continue Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.cart-item {
+    transition: all 0.3s ease;
+}
+
+.cart-item:hover {
+    background-color: #f8f9fa;
+}
+
+.quantity-controls {
+    max-width: 120px;
+}
+
+.quantity-controls button {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.quantity-controls span {
+    min-width: 40px;
+    text-align: center;
+}
+
+/* Add these styles to your existing styles */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    transform: translateX(120%);
+    transition: transform 0.3s ease-in-out;
+}
+
+.notification.show {
+    transform: translateX(0);
+}
+
+.notification-content {
+    background: white;
+    padding: 1rem 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 300px;
+}
+
+.notification.success {
+    border-left: 4px solid var(--success-color);
+}
+
+.notification.error {
+    border-left: 4px solid var(--danger-color);
+}
+
+.notification-content i {
+    font-size: 1.25rem;
+}
+
+.notification.success i {
+    color: var(--success-color);
+}
+
+.notification.error i {
+    color: var(--danger-color);
+}
+
+.notification-message {
+    font-size: 0.95rem;
+    color: var(--gray-700);
+}
+
+/* Add animation keyframes */
+@keyframes slideIn {
+    from {
+        transform: translateX(120%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(120%);
+    }
+}
+
+/* Custom Remove Confirmation Modal Styles */
+.modal-content {
+    border-radius: 1rem;
+}
+
+.modal-header {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.modal-title {
+    font-weight: bold;
+}
+
+.modal-body {
+    padding-top: 0;
+}
+
+.remove-warning i {
+    font-size: 4rem;
+}
+</style>
+
+<script>
+// Existing showNotification and getCookie functions...
+
+// Update removeItem function to use custom modal
+let itemToRemoveId = null; // Variable to store the ID of the item to be removed
+
+function removeItem(itemId) {
+    itemToRemoveId = itemId;
+    const removeModal = new bootstrap.Modal(document.getElementById('removeConfirmModal'));
+    removeModal.show();
+}
+
+// Add event listener to the confirm button in the modal
+document.getElementById('confirmRemoveBtn').addEventListener('click', function() {
+    if (itemToRemoveId !== null) {
+        // Close the modal
+        const removeModal = bootstrap.Modal.getInstance(document.getElementById('removeConfirmModal'));
+        removeModal.hide();
+
+        // Proceed with removal via fetch API
+        fetch(`/remove-from-cart/${itemToRemoveId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Item removed from cart');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showNotification(data.message || 'Error removing item', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Error removing item', 'error');
+        });
+
+        // Reset itemToRemoveId
+        itemToRemoveId = null;
+    }
+});
+
+// Existing updateQuantity and getCookie functions...
+
+function showNotification(message, type = 'success') {
+    const notification = document.getElementById('notification');
+    const icon = notification.querySelector('i');
+    const messageEl = notification.querySelector('.notification-message');
+    
+    // Set icon based on type
+    if (type === 'success') {
+        icon.className = 'bi bi-check-circle-fill';
+    } else {
+        icon.className = 'bi bi-exclamation-circle-fill';
+    }
+    
+    // Set message
+    messageEl.textContent = message;
+    
+    // Set type class
+    notification.className = `notification ${type}`;
+    
+    // Show notification
+    notification.classList.add('show');
+    
+    // Hide after 3 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+    }, 3000);
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function updateQuantity(itemId, action) {
+    console.log('Updating quantity for item:', itemId, 'action:', action);
+    fetch(`/update-cart/${itemId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ action: action })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Quantity updated successfully');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showNotification(data.message || 'Error updating quantity', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Error updating quantity', 'error');
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Existing carousel script...
+
+    // Add event listener to the confirm button in the modal
+    document.getElementById('confirmRemoveBtn').addEventListener('click', function() {
+        if (itemToRemoveId !== null) {
+            // Close the modal
+            const removeModal = bootstrap.Modal.getInstance(document.getElementById('removeConfirmModal'));
+            removeModal.hide();
+
+            // Proceed with removal via fetch API
+            fetch(`/remove-from-cart/${itemToRemoveId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Item removed from cart');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showNotification(data.message || 'Error removing item', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Error removing item', 'error');
+            });
+
+            // Reset itemToRemoveId
+            itemToRemoveId = null;
+        }
+    });
+
+});
+
+</script>
+{% endblock %} 

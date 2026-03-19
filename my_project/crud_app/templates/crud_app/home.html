@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome - Django CRUD App{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <i class="bi bi-box-seam"></i>
+            Inventory Manager
+        </h1>
+        <p class="hero-subtitle">A powerful tool to manage your inventory with ease</p>
+        
+        <div class="hero-actions">
+            <a href="{% url 'login' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-box-arrow-in-right"></i>
+                Get Started
+            </a>
+            <a href="{% url 'register' %}" class="btn btn-secondary btn-lg">
+                <i class="bi bi-person-plus"></i>
+                Create Account
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="features">
+    <div class="feature-grid">
+        <div class="feature-card">
+            <i class="bi bi-images"></i>
+            <h3>Multiple Images</h3>
+            <p>Upload multiple images for each item to showcase your products from different angles.</p>
+        </div>
+        
+        <div class="feature-card">
+            <i class="bi bi-graph-up"></i>
+            <h3>Stock Tracking</h3>
+            <p>Keep track of your inventory levels and get notified when stock is running low.</p>
+        </div>
+        
+        <div class="feature-card">
+            <i class="bi bi-shield-check"></i>
+            <h3>Secure Access</h3>
+            <p>Your inventory data is protected with user authentication and authorization.</p>
+        </div>
+        
+        <div class="feature-card">
+            <i class="bi bi-lightning"></i>
+            <h3>Fast & Responsive</h3>
+            <p>Access your inventory from any device with our responsive design.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+.hero {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 4rem 2rem;
+    text-align: center;
+    border-radius: 1rem;
+    margin-bottom: 3rem;
+}
+
+.hero-title {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    opacity: 0.9;
+    margin-bottom: 2rem;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.btn-lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1rem;
+}
+
+.features {
+    padding: 2rem 0;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+.feature-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+}
+
+.feature-card i {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+
+.feature-card h3 {
+    margin-bottom: 1rem;
+    color: var(--text-color);
+}
+
+.feature-card p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .hero {
+        padding: 3rem 1rem;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .hero-actions {
+        flex-direction: column;
+    }
+    
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Django CRUD App{% endblock %}
+
+{% block content %}
+    <h1>Welcome to Django CRUD Application</h1>
+    <p>This application demonstrates CRUD operations, user authentication, and admin functionality in Django.</p>
+    
+    {% if user.is_authenticated %}
+        <p>You are logged in as {{ user.username }}. Go to your <a href="{% url 'dashboard' %}">dashboard</a>.</p>
+    {% else %}
+        <p>Please <a href="{% url 'login' %}">login</a> or <a href="{% url 'register' %}">register</a> to access the application.</p>
+    {% endif %}
+{% endblock %}

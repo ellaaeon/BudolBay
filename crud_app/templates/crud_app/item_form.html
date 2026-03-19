@@ -1,0 +1,315 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Django CRUD Shop{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    body {
+        background: linear-gradient(135deg, #e0e7ff 0%, #f0fdfa 100%);
+        font-family: 'Poppins', sans-serif;
+    }
+    .glass-card {
+        background: rgba(255, 255, 255, 0.7);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.18);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: 1.5rem;
+        border: 1px solid rgba(255,255,255,0.3);
+        animation: fadeInUp 0.8s cubic-bezier(.39,.575,.56,1.000);
+    }
+    @keyframes fadeInUp {
+        0% { opacity: 0; transform: translateY(40px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+    .glass-card .card-header {
+        background: linear-gradient(90deg, #6366f1 60%, #06b6d4 100%);
+        color: #fff;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        box-shadow: 0 2px 8px rgba(99,102,241,0.08);
+    }
+    .form-label {
+        font-weight: 600;
+        color: #6366f1;
+    }
+    .form-control, .input-group-text {
+        border-radius: 0.75rem;
+        font-size: 1.05rem;
+        transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .form-control:focus {
+        border-color: #06b6d4;
+        box-shadow: 0 0 0 2px #a5f3fc55;
+    }
+    .input-group-text {
+        background: #f0fdfa;
+        color: #06b6d4;
+        border: none;
+    }
+    .btn-primary {
+        background: linear-gradient(90deg, #6366f1 60%, #06b6d4 100%);
+        border: none;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 8px rgba(99,102,241,0.08);
+        transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover {
+        background: linear-gradient(90deg, #06b6d4 60%, #6366f1 100%);
+        transform: translateY(-2px) scale(1.03);
+    }
+    .btn-secondary {
+        background: #e0e7ff;
+        color: #6366f1;
+        font-weight: 600;
+        border: none;
+        transition: background 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover {
+        background: #c7d2fe;
+        color: #06b6d4;
+    }
+    .alert {
+        border-radius: 0.75rem;
+        font-size: 1rem;
+    }
+    .d-grid .btn {
+        padding: 0.75rem 0;
+        font-size: 1.1rem;
+    }
+    .mb-3 {
+        margin-bottom: 1.5rem !important;
+    }
+    .custom-image-upload {
+        border: 2px dashed #06b6d4;
+        border-radius: 1rem;
+        background: #f0fdfa;
+        min-height: 160px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+        margin-bottom: 0.5rem;
+        position: relative;
+    }
+    .custom-image-upload:hover {
+        border-color: #6366f1;
+        background: #e0e7ff;
+    }
+    .custom-image-upload input[type="file"] {
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+        cursor: pointer;
+        z-index: 2;
+    }
+    .upload-icon-text {
+        text-align: center;
+        color: #06b6d4;
+        z-index: 1;
+    }
+    .upload-icon-text i {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    .upload-instructions {
+        font-size: 1.1rem;
+        color: #6366f1;
+    }
+</style>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="glass-card card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="bi bi-stars me-2"></i>{{ title }}</h4>
+                </div>
+                <div class="card-body">
+                    {% if not user.profile.is_complete %}
+                        <div class="alert alert-warning d-flex align-items-center">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <div>
+                            <strong>Profile Incomplete</strong>
+                                <p class="mb-0">Please complete your profile before creating items.</p>
+                                <a href="{% url 'complete_profile' %}" class="btn btn-warning btn-sm mt-2">
+                                Complete Profile
+                            </a>
+                            </div>
+                        </div>
+                    {% elif not user.profile.can_sell %}
+                        <div class="alert alert-warning d-flex align-items-center">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <div>
+                            <strong>Not an Approved Seller</strong>
+                                <p class="mb-0">You need to be approved as a seller before creating items.</p>
+                                <a href="{% url 'apply_to_sell' %}" class="btn btn-primary btn-sm mt-2">
+                                Apply to Sell
+                            </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            {% if form.errors %}
+                                <div class="alert alert-danger">
+                                    <strong>Please correct the following errors:</strong>
+                                    <ul class="mb-0">
+                                        {% for field, errors in form.errors.items %}
+                                            {% for error in errors %}
+                                                <li>{{ error }}</li>
+                                            {% endfor %}
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            {% endif %}
+                            <div class="mb-3">
+                                <label for="{{ form.title.id_for_label }}" class="form-label"><i class="bi bi-type me-1"></i>Title</label>
+                                {{ form.title }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label"><i class="bi bi-card-text me-1"></i>Description</label>
+                                {{ form.description }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_price" class="form-label"><i class="bi bi-currency-peso"></i>₱ Price</label>
+                                {{ form.price }}
+                                {% if form.price.errors %}
+                                    <div class="text-danger">{{ form.price.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_stock" class="form-label"><i class="bi bi-box-seam me-1"></i>Stock</label>
+                                {{ form.stock }}
+                                {% if form.stock.errors %}
+                                    <div class="text-danger">{{ form.stock.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.category.id_for_label }}" class="form-label"><i class="bi bi-tags me-1"></i>Category</label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="text-danger">{{ form.category.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"><i class="bi bi-images me-1"></i>Images</label>
+                                <div class="custom-image-upload" id="custom-upload-area" style="flex-direction: column;">
+                                    <div class="upload-icon-text" id="upload-text" style="margin-bottom: 1rem;">
+                                        <i class="bi bi-cloud-arrow-up display-5"></i>
+                                        <div class="upload-instructions">
+                                            Click or drag images here to upload<br>
+                                            <span class="text-muted">(You can add images in multiple steps)</span>
+                                        </div>
+                                    </div>
+                                    <input type="file" id="real-file-input" accept="image/*" multiple style="display:none;">
+                                    <button type="button" class="btn btn-outline-primary" id="add-images-btn" style="margin-bottom: 1rem;">Add Images</button>
+                                    <div id="preview-list" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+                                </div>
+                                <input type="hidden" name="js-images-used" value="1">
+                            </div>
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-1"></i> Save Item
+                                </button>
+                                <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle me-1"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+let selectedFiles = [];
+
+function updatePreview() {
+    const previewList = document.getElementById('preview-list');
+    previewList.innerHTML = '';
+    selectedFiles.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const div = document.createElement('div');
+            div.style.position = 'relative';
+            div.innerHTML = `
+                <img src="${e.target.result}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #ddd;">
+                <button type="button" style="position:absolute;top:0;right:0;background:#fff;border:none;border-radius:50%;color:#dc2626;font-size:1.2rem;line-height:1;width:24px;height:24px;cursor:pointer;" onclick="removeImage(${idx})">&times;</button>
+            `;
+            previewList.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function removeImage(idx) {
+    selectedFiles.splice(idx, 1);
+    updatePreview();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('custom-upload-area');
+    const realInput = document.getElementById('real-file-input');
+    const addBtn = document.getElementById('add-images-btn');
+
+    // Open file dialog
+    addBtn.addEventListener('click', () => realInput.click());
+
+    // Drag & drop support
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.style.background = '#e0e7ff';
+    });
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.style.background = '';
+    });
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.style.background = '';
+        handleFiles(e.dataTransfer.files);
+    });
+
+    // File input change
+    realInput.addEventListener('change', function() {
+        handleFiles(realInput.files);
+        realInput.value = '';
+    });
+
+    function handleFiles(files) {
+        for (let i = 0; i < files.length; i++) {
+            if (!selectedFiles.some(f => f.name === files[i].name && f.size === files[i].size)) {
+                selectedFiles.push(files[i]);
+            }
+        }
+        updatePreview();
+    }
+
+    // On form submit, append files to FormData
+    const form = uploadArea.closest('form');
+    form.addEventListener('submit', function(e) {
+        if (selectedFiles.length > 0) {
+            // Remove any existing file inputs
+            form.querySelectorAll('input[type=file][name=images]').forEach(el => el.remove());
+            // Create a new file input for each file
+            selectedFiles.forEach((file, idx) => {
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.name = 'images';
+                input.files = dt.files;
+                input.style.display = 'none';
+                form.appendChild(input);
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

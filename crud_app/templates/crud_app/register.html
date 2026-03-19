@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Django CRUD App{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>
+                <i class="bi bi-person-plus"></i>
+                Create Account
+            </h1>
+            <p>Join us here where wants become needs</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="alert">
+                <i class="bi bi-exclamation-triangle"></i>
+                Please correct the errors below.
+            </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">
+                    <i class="bi bi-person"></i>
+                    Username
+                </label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                <div class="alert">{{ form.username.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">
+                    <i class="bi bi-envelope"></i>
+                    Email
+                </label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                <div class="alert">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}">
+                    <i class="bi bi-lock"></i>
+                    Password
+                </label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                <div class="alert">{{ form.password1.errors }}</div>
+                {% endif %}
+                <small class="help-text">{{ form.password1.help_text }}</small>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}">
+                    <i class="bi bi-lock-fill"></i>
+                    Confirm Password
+                </label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                <div class="alert">{{ form.password2.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="auth-actions">
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="bi bi-person-plus"></i>
+                    Create Account
+                </button>
+            </div>
+
+            <div class="auth-links">
+                Already have an account?
+                <a href="{% url 'login' %}">Login here</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.auth-container {
+    max-width: 400px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.auth-card {
+    background: #E9ECEE;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(57, 90, 127, 0.1);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.auth-header h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: #395A7F;
+}
+
+.auth-header p {
+    color: #ACACAC;
+}
+
+.auth-form .form-group {
+    margin-bottom: 1.5rem;
+}
+
+.auth-form label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: #395A7F;
+}
+
+.help-text {
+    font-size: 0.875rem;
+    color: #ACACAC;
+    margin-top: 0.5rem;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ACACAC;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: all 0.2s;
+    background: white;
+}
+
+.auth-form input:focus {
+    outline: none;
+    border-color: #6E9FC1;
+    box-shadow: 0 0 0 2px rgba(110, 159, 193, 0.1);
+}
+
+.auth-actions {
+    margin: 2rem 0;
+}
+
+.btn-block {
+    width: 100%;
+    justify-content: center;
+}
+
+.btn-primary {
+    background: #395A7F;
+    color: white;
+    border: none;
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+}
+
+.btn-primary:hover {
+    background: #6E9FC1;
+}
+
+.auth-links {
+    text-align: center;
+    color: #ACACAC;
+}
+
+.auth-links a {
+    color: #395A7F;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.auth-links a:hover {
+    color: #6E9FC1;
+    text-decoration: underline;
+}
+
+.alert {
+    background-color: #A3CAE9;
+    color: #395A7F;
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.alert ul {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+</style>
+{% endblock %}

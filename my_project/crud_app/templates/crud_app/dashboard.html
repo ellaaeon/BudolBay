@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.username }}'s Dashboard - BUDOLBAY{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- User Profile Card -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="profile-avatar me-4">
+                            {% if user.profile.avatar %}
+                                <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" class="rounded-circle">
+                            {% else %}
+                                <div class="avatar-placeholder">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="profile-info">
+                            <h2 class="mb-1">{{ user.username }}</h2>
+                            <p class="text-muted mb-2">Member since {{ user.date_joined|date:"F j, Y" }}</p>
+                            <div class="d-flex gap-3 mb-2">
+                                <span class="badge bg-primary">
+                                    <i class="bi bi-box-seam me-1"></i>
+                                    {{ user_items.count }} Items
+                                </span>
+                                <span class="badge bg-info">
+                                    <i class="bi bi-cart me-1"></i>
+                                    {{ cart_items.count }} In Cart
+                                </span>
+                            </div>
+                            <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary btn-sm mt-2">
+                                <i class="bi bi-pencil me-1"></i> Edit Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Seller Status Card -->
+        <div class="col-md-4">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-shop me-2"></i>
+                        Seller Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if not user.profile.is_complete %}
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Profile Incomplete</strong>
+                            <p class="mb-3">Please complete your profile to start selling.</p>
+                            <a href="{% url 'complete_profile' %}" class="btn btn-warning btn-sm">
+                                <i class="bi bi-person-plus me-1"></i>
+                                Complete Profile
+                            </a>
+                        </div>
+                    {% elif user.profile.seller_status == 'pending' %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-hourglass-split me-2"></i>
+                            <strong>Application Pending</strong>
+                            <p class="mb-2">Your seller application is under review.</p>
+                            <p class="small text-muted mb-0">
+                                <i class="bi bi-calendar me-1"></i>
+                                Submitted on: {{ user.profile.seller_application_date|date:"F j, Y" }}
+                            </p>
+                        </div>
+                    {% elif user.profile.seller_status == 'rejected' %}
+                        <div class="alert alert-danger">
+                            <i class="bi bi-x-circle me-2"></i>
+                            <strong>Application Rejected</strong>
+                            <p class="mb-3">{{ user.profile.seller_rejection_reason }}</p>
+                            <a href="{% url 'apply_to_sell' %}" class="btn btn-danger btn-sm">
+                                <i class="bi bi-arrow-repeat me-1"></i>
+                                Reapply
+                            </a>
+                        </div>
+                    {% elif user.profile.seller_status == 'approved' %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle me-2"></i>
+                            <strong>Approved Seller</strong>
+                            <p class="mb-2">You can now list items for sale!</p>
+                            <p class="small text-muted mb-0">
+                                <i class="bi bi-calendar me-1"></i>
+                                Approved on: {{ user.profile.seller_approval_date|date:"F j, Y" }}
+                            </p>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Not a Seller Yet</strong>
+                            <p class="mb-3">Apply to become a seller to start listing items.</p>
+                            <a href="{% url 'apply_to_sell' %}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-shop me-1"></i>
+                                Apply to Sell
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Items List Card -->
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-grid me-2"></i>
+                        Your Items
+                    </h5>
+                    {% if user.profile.can_sell %}
+                        <a href="{% url 'item-create' %}" class="btn btn-light btn-sm">
+                            <i class="bi bi-plus-circle me-1"></i>
+                            Add New Item
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if user_items %}
+                        <div class="row g-4">
+                            {% for item in user_items %}
+                                <div class="col-md-6">
+                                    <div class="card h-100 border-0 shadow-sm">
+                                        {% if item.primary_image %}
+                                            <img src="{{ item.primary_image.image.url }}" 
+                                                 class="card-img-top item-image" 
+                                                 alt="{{ item.title }}">
+                                        {% else %}
+                                            <div class="no-image-placeholder">
+                                                <i class="bi bi-image"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="card-body">
+                                            <h5 class="card-title text-truncate">{{ item.title }}</h5>
+                                            <p class="card-text small text-muted">
+                                                {{ item.description|truncatewords:20 }}
+                                            </p>
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <span class="h5 text-primary mb-0"><i class="bi bi-currency-peso"></i>₱{{ item.price|floatformat:2 }}</span>
+                                                <span class="badge bg-{% if item.stock > 10 %}success{% elif item.stock > 0 %}warning{% else %}danger{% endif %}">
+                                                    {{ item.stock }} in stock
+                                                </span>
+                                            </div>
+                                            <div class="btn-group w-100">
+                                                <a href="{% url 'item-detail' item.pk %}" 
+                                                   class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-eye me-1"></i>
+                                                    View
+                                                </a>
+                                                <a href="{% url 'item-update' item.pk %}" 
+                                                   class="btn btn-outline-warning btn-sm">
+                                                    <i class="bi bi-pencil me-1"></i>
+                                                    Edit
+                                                </a>
+                                                <a href="{% url 'item-delete' item.pk %}" 
+                                                   class="btn btn-outline-danger btn-sm">
+                                                    <i class="bi bi-trash me-1"></i>
+                                                    Delete
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-box-seam display-1 text-muted mb-3"></i>
+                            <h4>No Items Yet</h4>
+                            {% if user.profile.can_sell %}
+                                <p class="text-muted mb-4">Start selling by adding your first item!</p>
+                                <a href="{% url 'item-create' %}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle me-2"></i>
+                                    Add Your First Item
+                                </a>
+                            {% else %}
+                                <p class="text-muted">
+                                    Complete your profile and get approved as a seller to start listing items.
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        overflow: hidden;
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: #adb5bd;
+        border-radius: 50%;
+    }
+
+    .item-image {
+        height: 200px;
+        object-fit: cover;
+    }
+
+    .no-image-placeholder {
+        height: 200px;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: #adb5bd;
+    }
+
+    .card {
+        border: none;
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        border-bottom: none;
+    }
+
+    .btn {
+        border-radius: 0.5rem;
+    }
+
+    .alert {
+        border: none;
+        border-radius: 0.75rem;
+    }
+
+    .badge {
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+    }
+</style>
+{% endblock %}

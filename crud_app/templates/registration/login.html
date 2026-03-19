@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Django CRUD App{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="logo-circle">
+                <i class="bi bi-box-seam"></i>
+            </div>
+            <h1>Welcome Back</h1>
+            <p>It's better to receive than to give</p>
+            <a href="{% url 'item-list' %}" class="browse-button">
+                <i class="bi bi-grid"></i>
+                Browse Items
+            </a>
+        </div>
+
+        <form method="post" class="login-form">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="alert alert-error">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span>Invalid username or password. Please try again.</span>
+            </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="id_username">
+                    <i class="bi bi-person"></i>
+                    Username
+                </label>
+                <div class="input-wrapper">
+                    <input type="text" name="username" id="id_username" required 
+                           placeholder="Enter your username">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_password">
+                    <i class="bi bi-lock"></i>
+                    Password
+                </label>
+                <div class="input-wrapper">
+                    <input type="password" name="password" id="id_password" required
+                           placeholder="Enter your password">
+                    <button type="button" class="toggle-password" onclick="togglePassword()">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-login">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Sign In
+                </button>
+            </div>
+
+            <div class="form-footer">
+                <p>Don't have an account? 
+                    <a href="{% url 'register' %}">Create one now</a>
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .login-container {
+        max-width: 400px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .login-card {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 20px rgba(57, 90, 127, 0.1);
+        overflow: hidden;
+    }
+
+    .login-header {
+        text-align: center;
+        padding: 2rem 2rem 1.5rem;
+    }
+
+    .logo-circle {
+        width: 64px;
+        height: 64px;
+        background: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+
+    .logo-circle i {
+        font-size: 2rem;
+        color: white;
+    }
+
+    .login-header h1 {
+        color: var(--primary-color);
+        font-size: 1.75rem;
+        margin: 0 0 0.5rem;
+    }
+
+    .login-header p {
+        color: var(--text-color);
+        margin: 0 0 1rem;
+    }
+
+    .browse-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: var(--accent-color);
+        color: var(--primary-color);
+        border-radius: 2rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .browse-button:hover {
+        background: var(--primary-hover);
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .browse-button i {
+        font-size: 1rem;
+    }
+
+    .login-form {
+        padding: 0 2rem 2rem;
+    }
+
+    .alert {
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .alert-error {
+        background-color: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fca5a5;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--primary-color);
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-wrapper input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+    }
+
+    .input-wrapper input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(57, 90, 127, 0.1);
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--text-color);
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .toggle-password:hover {
+        color: var(--primary-color);
+    }
+
+    .form-actions {
+        margin-top: 2rem;
+    }
+
+    .btn-login {
+        width: 100%;
+        padding: 0.75rem;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-login:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+    }
+
+    .form-footer {
+        margin-top: 1.5rem;
+        text-align: center;
+        color: var(--text-color);
+        font-size: 0.875rem;
+    }
+
+    .form-footer a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .form-footer a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<script>
+function togglePassword() {
+    const passwordInput = document.getElementById('id_password');
+    const toggleBtn = document.querySelector('.toggle-password i');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleBtn.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        toggleBtn.classList.replace('bi-eye-slash', 'bi-eye');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,405 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile.user.username }}'s Profile - BUDOLBAY{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-cover"></div>
+        <div class="profile-info">
+            <div class="profile-avatar">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ profile.user.username }}">
+                {% else %}
+                    <i class="bi bi-person-circle"></i>
+                {% endif %}
+                {% if profile.verified_seller %}
+                <div class="verified-badge">
+                    <i class="bi bi-patch-check-fill"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="profile-details">
+                <h1>{{ profile.user.username }}
+                    {% if profile.verified_seller %}
+                    <span class="verified-text">Verified Seller</span>
+                    {% endif %}
+                </h1>
+                <div class="profile-stats">
+                    <div class="stat">
+                        <i class="bi bi-star-fill"></i>
+                        <span>{{ profile.rating|floatformat:1 }}</span>
+                        <small>({{ profile.total_reviews }} reviews)</small>
+                    </div>
+                    <div class="stat">
+                        <i class="bi bi-box-seam"></i>
+                        <span>{{ profile.total_items }}</span>
+                        <small>items</small>
+                    </div>
+                    <div class="stat">
+                        <i class="bi bi-bag-check"></i>
+                        <span>{{ profile.total_sales }}</span>
+                        <small>sales</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-content">
+        <div class="profile-section">
+            <h2>About</h2>
+            <div class="about-grid">
+                <div class="about-item">
+                    <i class="bi bi-geo-alt"></i>
+                    <div>
+                        <label>Location</label>
+                        <span>{{ profile.location|default:"Not specified" }}</span>
+                    </div>
+                </div>
+                <div class="about-item">
+                    <i class="bi bi-calendar3"></i>
+                    <div>
+                        <label>Member Since</label>
+                        <span>{{ profile.joined_date|date:"F j, Y" }}</span>
+                    </div>
+                </div>
+                {% if profile.birthdate %}
+                <div class="about-item">
+                    <i class="bi bi-gift"></i>
+                    <div>
+                        <label>Birth Date</label>
+                        <span>{{ profile.birthdate|date:"F j, Y" }}</span>
+                    </div>
+                </div>
+                {% endif %}
+                {% if profile.phone_number %}
+                <div class="about-item">
+                    <i class="bi bi-telephone"></i>
+                    <div>
+                        <label>Contact</label>
+                        <span>{{ profile.phone_number }}</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if profile.bio %}
+            <div class="bio-section">
+                <h3>Bio</h3>
+                <p>{{ profile.bio }}</p>
+            </div>
+            {% endif %}
+
+            {% if profile.facebook_url or profile.instagram_url or profile.twitter_url %}
+            <div class="social-links">
+                {% if profile.facebook_url %}
+                <a href="{{ profile.facebook_url }}" target="_blank" class="social-link facebook">
+                    <i class="bi bi-facebook"></i>
+                </a>
+                {% endif %}
+                {% if profile.instagram_url %}
+                <a href="{{ profile.instagram_url }}" target="_blank" class="social-link instagram">
+                    <i class="bi bi-instagram"></i>
+                </a>
+                {% endif %}
+                {% if profile.twitter_url %}
+                <a href="{{ profile.twitter_url }}" target="_blank" class="social-link twitter">
+                    <i class="bi bi-twitter"></i>
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="profile-section">
+            <h2>Reviews</h2>
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-header">
+                    <div class="reviewer-info">
+                        <i class="bi bi-person-circle"></i>
+                        <span>{{ review.reviewer.username }}</span>
+                    </div>
+                    <div class="review-rating">
+                        {% for i in "12345" %}
+                        <i class="bi bi-star{% if forloop.counter <= review.rating %}-fill{% endif %}"></i>
+                        {% endfor %}
+                    </div>
+                </div>
+                <p class="review-comment">{{ review.comment }}</p>
+                <div class="review-date">{{ review.created_date|date:"F j, Y" }}</div>
+            </div>
+            {% empty %}
+            <div class="empty-reviews">
+                <i class="bi bi-chat-square-text"></i>
+                <p>No reviews yet</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .profile-header {
+        background: white;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-cover {
+        height: 200px;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+    }
+
+    .profile-info {
+        padding: 2rem;
+        margin-top: -100px;
+        position: relative;
+        display: flex;
+        gap: 2rem;
+    }
+
+    .profile-avatar {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: white;
+        border: 4px solid white;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-avatar i {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        color: var(--text-color);
+        background: var(--background-color);
+    }
+
+    .verified-badge {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background: var(--primary-color);
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 3px solid white;
+    }
+
+    .profile-details {
+        flex: 1;
+    }
+
+    .profile-details h1 {
+        color: var(--primary-color);
+        margin: 0 0 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .verified-text {
+        font-size: 0.875rem;
+        background: var(--primary-color);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+    }
+
+    .profile-stats {
+        display: flex;
+        gap: 2rem;
+    }
+
+    .stat {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--primary-color);
+    }
+
+    .stat span {
+        font-weight: 600;
+    }
+
+    .stat small {
+        color: var(--text-color);
+    }
+
+    .profile-content {
+        margin-top: 2rem;
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        gap: 2rem;
+    }
+
+    .profile-section {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-section h2 {
+        color: var(--primary-color);
+        margin: 0 0 1.5rem;
+        font-size: 1.25rem;
+    }
+
+    .about-grid {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .about-item {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+
+    .about-item i {
+        color: var(--primary-color);
+        font-size: 1.25rem;
+    }
+
+    .about-item label {
+        display: block;
+        color: var(--text-color);
+        font-size: 0.875rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .bio-section {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--background-color);
+    }
+
+    .bio-section h3 {
+        color: var(--primary-color);
+        margin: 0 0 1rem;
+        font-size: 1rem;
+    }
+
+    .social-links {
+        margin-top: 2rem;
+        display: flex;
+        gap: 1rem;
+    }
+
+    .social-link {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .social-link:hover {
+        transform: translateY(-2px);
+    }
+
+    .social-link.facebook {
+        background: #1877f2;
+    }
+
+    .social-link.instagram {
+        background: #e4405f;
+    }
+
+    .social-link.twitter {
+        background: #1da1f2;
+    }
+
+    .review-card {
+        background: var(--background-color);
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .reviewer-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--primary-color);
+    }
+
+    .review-rating {
+        color: #fbbf24;
+    }
+
+    .review-comment {
+        color: var(--gray-700);
+        margin: 0 0 0.5rem;
+    }
+
+    .review-date {
+        font-size: 0.875rem;
+        color: var(--text-color);
+    }
+
+    .empty-reviews {
+        text-align: center;
+        padding: 3rem 0;
+        color: var(--text-color);
+    }
+
+    .empty-reviews i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .profile-content {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-info {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            margin: 0 auto;
+        }
+
+        .profile-stats {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %} 
